@@ -30,8 +30,8 @@
           cryptsetup
           parted
 
-          (pkgs.callPackage ../../btrfs/mnt-subvols.pkg.nix {})
           (pkgs.callPackage ./install.pkg.nix {})
+          (pkgs.callPackage ../provision-password.pkg.nix {})
         ];
 
         # ensures the dualboot partition definitions within the installer's

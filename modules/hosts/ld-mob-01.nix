@@ -5,6 +5,7 @@
 in {
   flake.modules.nixos.ld-mob-01 = { config, lib, pkgs, ... }: {
     imports = [
+      inputs.sops-nix.nixosModules.sops
       ../../machines/ld-mob-01/hardware-configuration.nix
       flakeConfig.flake.modules.nixos.home-manager
       flakeConfig.flake.modules.nixos.niri
@@ -143,9 +144,25 @@ in {
       zfs = lib.mkForce false;
     };
 
+    sops = {
+      defaultSopsFile = ../../secrets/ld-mob-01/ld-mob-01.yaml;
+
+      # Provisioned by the installer on persistent, encrypted storage.
+      age = {
+        keyFile = "/persist/var/lib/sops-nix/key.txt";
+        generateKey = false;
+        sshKeyPaths = [];
+      };
+      # Decrypt before user creation so hashedPasswordFile can read the hash.
+      secrets.user_password_hash.neededForUsers = true;
+    };
+
+    # /etc/shadow is erased by root rollback; restore passwords declaratively.
+    users.mutableUsers = false;
     users.users.d33tor = {
       isNormalUser = true;
       extraGroups = [ "wheel" "networkmanager" ];
+      hashedPasswordFile = config.sops.secrets.user_password_hash.path;
     };
 
     home-manager = {

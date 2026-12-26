@@ -15,6 +15,7 @@
           Install:  sudo lab-d-dualboot-install
           Disks:    lsblk -f
           Repart:   /etc/lab-d-dualboot-repart.d
+          After mounting: sudo init-persistence [--copy-network-profiles]
 
         '';
 
@@ -32,6 +33,7 @@
 
           (pkgs.callPackage ./install.pkg.nix {})
           (pkgs.callPackage ../provision-password.pkg.nix {})
+          (pkgs.callPackage ../init-persistence.pkg.nix {})
         ];
 
         # ensures the dualboot partition definitions within the installer's

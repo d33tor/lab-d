@@ -14,6 +14,10 @@ in {
       primaryUser = "admin";
       stateVersion = 7;
     };
+    users.users.admin = {
+      home = "/Users/admin";
+      shell = pkgs.zsh;
+    };
     nixpkgs.hostPlatform = machine.system;
 
     home-manager = {
@@ -21,6 +25,14 @@ in {
       useUserPackages = true;
       backupFileExtension = "hm-backup";
       extraSpecialArgs = { inherit inputs; };
+
+      users.admin = {
+        home.stateVersion = "26.11";
+        imports = [
+          config.flake.modules.homeManager.zsh
+          config.flake.modules.homeManager.nvim-lean
+        ];
+      };
       
       users.d33tor = {
         home.stateVersion = "26.11";

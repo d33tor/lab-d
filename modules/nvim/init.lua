@@ -1,3 +1,3 @@
 require("config.options")
 
-require("config.plugins.oil")
+require("config.plugins.core")

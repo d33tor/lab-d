@@ -1,43 +1,66 @@
-{ inputs, ... }: let
+{ inputs, config, ... }: let
   utils = inputs.nixCats.utils;
+
+  mkPackage = extraCategories: { pkgs, ... }: {
+    settings = {
+      aliases = [ "vim" "nvim" "vi" ];
+    };
+
+    categories = {
+      core = true;
+    } // extraCategories;
+  };
 in {
-  flake.modules.homeManager.nvim-lean = {
-    imports = [
-      inputs.nixCats.homeModule
-    ];
+  flake.modules.homeManager.nvim-base = {
+    imports = [ inputs.nixCats.homeModule ];
 
-    config = {
-      nixCats = {
-        enable = true;
-        packageNames = [ "labdNvim" ];
-        luaPath = ./.;
-        addOverlays = [
-          (utils.standardPluginOverlay inputs)
-        ];
+    nixCats = {
+      enable = true;
+      luaPath = ./.;
 
-        categoryDefinitions.replace = { pkgs, ... }: {
-          startupPlugins = {
-            colorschemes = with pkgs.vimPlugins; [
-              gruber-darker-nvim
-            ];
+      addOverlays = [ (utils.standardPluginOverlay inputs) ];
 
-            navigation-startup = with pkgs.vimPlugins; [
-              oil-nvim
-            ];
-          };
+      categoryDefinitions.replace = { pkgs, ... }: {
+        startupPlugins = {
+          core = with pkgs.vimPlugins; [
+            gruber-darker-nvim
+            oil-nvim
+            lze
+          ];
         };
-        packageDefinitions.replace = {
-          labdNvim = { pkgs, ... }: {
-            settings = {
-              aliases = [ "vim" "nvim" "vi" ];
-            };
-            categories = {
-              colorschemes = true;
-              navigation-startup = true;
-            };
-          };
+
+        optionalPlugins = {
+          core = with pkgs.vimPlugins; [
+            telescope-nvim
+          ];
+        };
+
+        lspsAndRuntimeDeps = {
+          tools = with pkgs; [
+            ripgrep
+            fd
+          ];
         };
       };
+
+      packageDefinitions.replace = {
+        labdNvimLean = mkPackage {};
+        labdNvimFull = mkPackage {};
+      };
     };
+  };
+
+  flake.modules.homeManager.nvim-lean = {
+    imports = [
+      config.flake.modules.homeManager.nvim-base
+    ];
+    nixCats.packageNames = [ "labdNvimLean" ];
+  };
+
+  flake.modules.homeManager.nvim-full = {
+    imports = [
+      config.flake.modules.homeManager.nvim-base
+    ];
+    nixCats.packageNames = [ "labdNvimFull" ];
   };
 }
